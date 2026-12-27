@@ -2,6 +2,7 @@ services:
   - type: web
     name: neuroscan-ai
     env: docker
+    plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
@@ -25,10 +26,13 @@ services:
         value: /app/data/storage
       - key: DATA_DIR
         value: /app/data
-    disk:
-      name: mri-storage
-      mountPath: /app/data
-      sizeGB: 10
+    # For permanent user-uploaded MRI persistence in production, either:
+    # 1) Upgrade plan to starter+ and uncomment disk below, OR
+    # 2) Configure S3-compatible object storage (STORAGE_BACKEND=s3, S3_BUCKET, AWS keys).
+    # disk:
+    #   name: mri-storage
+    #   mountPath: /app/data
+    #   sizeGB: 10
 
 databases:
   - name: neuroscan-db

@@ -48,9 +48,9 @@ def init_db() -> None:
             if "organization" not in cols:
                 conn.execute(text("ALTER TABLE users ADD COLUMN organization VARCHAR(160)"))
             if "is_demo" not in cols:
-                conn.execute(text("ALTER TABLE users ADD COLUMN is_demo BOOLEAN NOT NULL DEFAULT 0"))
+                conn.execute(text("ALTER TABLE users ADD COLUMN is_demo BOOLEAN NOT NULL DEFAULT FALSE"))
         for tbl in ("patients", "mri_scans", "scan_comparisons"):
             if tbl in tables:
                 cols = {c["name"] for c in insp.get_columns(tbl)}
                 if "is_demo" not in cols:
-                    conn.execute(text(f"ALTER TABLE {tbl} ADD COLUMN is_demo BOOLEAN NOT NULL DEFAULT 0"))
+                    conn.execute(text(f"ALTER TABLE {tbl} ADD COLUMN is_demo BOOLEAN NOT NULL DEFAULT FALSE"))
