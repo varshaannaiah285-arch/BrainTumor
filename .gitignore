@@ -212,3 +212,8 @@ no_tumor_errors.png
 pituitary_errors.png
 misclassified_contact_sheet.png
 screenshot.png
+# Full-stack runtime data & frontend build artifacts
+data/
+frontend/node_modules/
+frontend/dist/
+.pytest_cache/

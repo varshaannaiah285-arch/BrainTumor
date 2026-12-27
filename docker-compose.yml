@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: neurovision
+      POSTGRES_USER: neurovision
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_production}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neurovision -d neurovision"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://neurovision:${POSTGRES_PASSWORD:-change_me_in_production}@db:5432/neurovision
+      SECRET_KEY: ${SECRET_KEY:-replace_with_a_64_char_random_secret}
+      ENVIRONMENT: production
+      REGISTRATION_MODE: ${REGISTRATION_MODE:-invite}
+      REGISTRATION_INVITE_CODE: ${REGISTRATION_INVITE_CODE:-}
+      SEED_DEMO_ACCOUNT: ${SEED_DEMO_ACCOUNT:-false}
+      ENABLE_DEMO_MODE: ${ENABLE_DEMO_MODE:-true}
+      DATA_DIR: /app/data
+      STORAGE_DIR: /app/data/storage
+    volumes:
+      - scan_storage:/app/data/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  scan_storage:
